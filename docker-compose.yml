@@ -8,7 +8,7 @@ services:
     environment:
       POSTGRES_DB: library_database
       POSTGRES_USER: user
-      POSTGRES_PASSWORD: admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?brak DB_PASSWORD, skopiuj .env.example do .env}
     volumes:
       - postgres_db_data:/var/lib/postgresql/data
 
@@ -23,7 +23,8 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/library_database
       SPRING_DATASOURCE_USERNAME: user
-      SPRING_DATASOURCE_PASSWORD: admin
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?brak DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?brak JWT_SECRET}
       SPRING_SQL_INIT_MODE: always
       SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION: true
 
