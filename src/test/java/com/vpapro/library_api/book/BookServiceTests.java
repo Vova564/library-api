@@ -136,6 +136,47 @@ class BookServiceTests {
         assertThat(result.getTitle()).isEqualTo("Book");
         assertThat(result.getAuthor()).isEqualTo("Author");
         assertThat(result.getTotalCopies()).isEqualTo(10);
+        assertThat(result.getAvailableCopies()).isEqualTo(8);
+    }
+
+    @Test
+    void updateBook_whenTotalCopiesDecreased_decreasesAvailableCopies() {
+        UpdateBookRequestDTO dto = new UpdateBookRequestDTO(null, null, 4);
+
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+        when(bookRepository.save(book)).thenReturn(book);
+
+        BookEntity result = bookService.updateBook(1L, dto);
+
+        assertThat(result.getTotalCopies()).isEqualTo(4);
+        assertThat(result.getAvailableCopies()).isEqualTo(2);
+    }
+
+    @Test
+    void updateBook_whenTotalCopiesEqualToBorrowed_setsAvailableCopiesToZero() {
+        UpdateBookRequestDTO dto = new UpdateBookRequestDTO(null, null, 2);
+
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+        when(bookRepository.save(book)).thenReturn(book);
+
+        BookEntity result = bookService.updateBook(1L, dto);
+
+        assertThat(result.getTotalCopies()).isEqualTo(2);
+        assertThat(result.getAvailableCopies()).isEqualTo(0);
+    }
+
+    @Test
+    void updateBook_whenTotalCopiesDecreasedAndNothingBorrowed_keepsAllCopiesAvailable() {
+        book.setAvailableCopies(5);
+        UpdateBookRequestDTO dto = new UpdateBookRequestDTO(null, null, 4);
+
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+        when(bookRepository.save(book)).thenReturn(book);
+
+        BookEntity result = bookService.updateBook(1L, dto);
+
+        assertThat(result.getTotalCopies()).isEqualTo(4);
+        assertThat(result.getAvailableCopies()).isEqualTo(4);
     }
 
     @Test
@@ -153,7 +194,7 @@ class BookServiceTests {
     }
 
     @Test
-    void updateBook_whenTotalCopiesLessThanAvailable_throwsException() {
+    void updateBook_whenTotalCopiesLessThanBorrowed_throwsException() {
         UpdateBookRequestDTO dto = new UpdateBookRequestDTO(null, null, 1);
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
@@ -165,6 +206,17 @@ class BookServiceTests {
     @Test
     void updateBook_whenTotalCopiesLessThanZero_throwsException() {
         UpdateBookRequestDTO dto = new UpdateBookRequestDTO(null, null, -1);
+
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+
+        assertThatThrownBy(() -> bookService.updateBook(1L, dto))
+                .isInstanceOf(AvailableCopiesExceedTotalException.class);
+    }
+
+    @Test
+    void updateBook_whenTotalCopiesIsZeroAndNothingBorrowed_throwsException() {
+        book.setAvailableCopies(5);
+        UpdateBookRequestDTO dto = new UpdateBookRequestDTO(null, null, 0);
 
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
 

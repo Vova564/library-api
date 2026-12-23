@@ -44,9 +44,11 @@ public class BookService {
         }
 
         if (updateBookRequestDTO.totalCopies() != null) {
-            if (updateBookRequestDTO.totalCopies() < bookFromDatabase.getAvailableCopies() || updateBookRequestDTO.totalCopies() <= 0) {
+            int borrowedBooks = bookFromDatabase.getTotalCopies() - bookFromDatabase.getAvailableCopies();
+            if (updateBookRequestDTO.totalCopies() < borrowedBooks || updateBookRequestDTO.totalCopies() <= 0) {
                 throw new AvailableCopiesExceedTotalException();
             }
+            bookFromDatabase.setAvailableCopies(updateBookRequestDTO.totalCopies() - borrowedBooks);
             bookFromDatabase.setTotalCopies(updateBookRequestDTO.totalCopies());
         }
 
