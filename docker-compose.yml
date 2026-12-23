@@ -25,8 +25,7 @@ services:
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?brak DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?brak JWT_SECRET}
-      SPRING_SQL_INIT_MODE: always
-      SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION: true
+      FLYWAY_LOCATIONS: ${FLYWAY_LOCATIONS:-classpath:db/migration}
 
 volumes:
   postgres_db_data:
