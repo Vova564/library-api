@@ -35,11 +35,11 @@ public class BookEntity {
 
     @Column(nullable = false)
     @Min(1)
-    private Integer totalCopies;
+    private int totalCopies;
 
     @Column(nullable = false)
     @Min(0)
-    private Integer availableCopies;
+    private int availableCopies;
 
     @Column(nullable = false)
     @CreationTimestamp

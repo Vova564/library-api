@@ -44,7 +44,7 @@ public class BookService {
         }
 
         if (updateBookRequestDTO.totalCopies() != null) {
-            Integer borrowedBooks = bookFromDatabase.getTotalCopies() - bookFromDatabase.getAvailableCopies();
+            int borrowedBooks = bookFromDatabase.getTotalCopies() - bookFromDatabase.getAvailableCopies();
             if (updateBookRequestDTO.totalCopies() < borrowedBooks || updateBookRequestDTO.totalCopies() <= 0) {
                 throw new AvailableCopiesExceedTotalException();
             }
