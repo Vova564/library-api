@@ -2,9 +2,9 @@ package com.vpapro.library_api.book;
 
 import com.vpapro.library_api.book.dto.requests.CreateBookRequestDTO;
 import com.vpapro.library_api.book.dto.requests.UpdateBookRequestDTO;
-import com.vpapro.library_api.exceptions.AvailableCopiesExceedTotalException;
 import com.vpapro.library_api.exceptions.BookAlreadyExistException;
 import com.vpapro.library_api.exceptions.BookNotFoundException;
+import com.vpapro.library_api.exceptions.InvalidTotalCopiesException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -200,7 +200,7 @@ class BookServiceTests {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
 
         assertThatThrownBy(() -> bookService.updateBook(1L, dto))
-                .isInstanceOf(AvailableCopiesExceedTotalException.class);
+                .isInstanceOf(InvalidTotalCopiesException.class);
     }
 
     @Test
@@ -210,7 +210,7 @@ class BookServiceTests {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
 
         assertThatThrownBy(() -> bookService.updateBook(1L, dto))
-                .isInstanceOf(AvailableCopiesExceedTotalException.class);
+                .isInstanceOf(InvalidTotalCopiesException.class);
     }
 
     @Test
@@ -221,6 +221,6 @@ class BookServiceTests {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
 
         assertThatThrownBy(() -> bookService.updateBook(1L, dto))
-                .isInstanceOf(AvailableCopiesExceedTotalException.class);
+                .isInstanceOf(InvalidTotalCopiesException.class);
     }
 }

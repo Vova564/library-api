@@ -48,7 +48,7 @@ class ExceptionsHandler {
 
     @ResponseStatus(HttpStatus.FORBIDDEN)
     @ExceptionHandler(AccessDeniedException.class)
-    public ErrorResponseDTO handleTaskNotFoundException(AccessDeniedException exception) {
+    public ErrorResponseDTO handleAccessDeniedException(AccessDeniedException exception) {
         log.warn("Caught AccessDeniedException: {}", exception.getMessage());
         return new ErrorResponseDTO(exception.getMessage(), HttpStatus.FORBIDDEN);
     }
@@ -64,21 +64,28 @@ class ExceptionsHandler {
     @ExceptionHandler(BookAlreadyExistException.class)
     public ErrorResponseDTO handleBookAlreadyExistException(BookAlreadyExistException exception) {
         log.warn("Caught BookAlreadyExistException: {}", exception.getMessage());
-        return new ErrorResponseDTO(exception.getMessage(), HttpStatus.NOT_FOUND);
+        return new ErrorResponseDTO(exception.getMessage(), HttpStatus.CONFLICT);
     }
 
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(BookIsNotAvailableException.class)
     public ErrorResponseDTO handleBookIsNotAvailableException(BookIsNotAvailableException exception) {
         log.warn("Caught BookIsNotAvailableException: {}", exception.getMessage());
-        return new ErrorResponseDTO(exception.getMessage(), HttpStatus.NOT_FOUND);
+        return new ErrorResponseDTO(exception.getMessage(), HttpStatus.BAD_REQUEST);
     }
 
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(AvailableCopiesExceedTotalException.class)
     public ErrorResponseDTO handleAvailableCopiesExceedTotalException(AvailableCopiesExceedTotalException exception) {
         log.warn("Caught AvailableCopiesExceedTotalException: {}", exception.getMessage());
-        return new ErrorResponseDTO(exception.getMessage(), HttpStatus.NOT_FOUND);
+        return new ErrorResponseDTO(exception.getMessage(), HttpStatus.BAD_REQUEST);
+    }
+
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(InvalidTotalCopiesException.class)
+    public ErrorResponseDTO handleInvalidTotalCopiesException(InvalidTotalCopiesException exception) {
+        log.warn("Caught InvalidTotalCopiesException: {}", exception.getMessage());
+        return new ErrorResponseDTO(exception.getMessage(), HttpStatus.BAD_REQUEST);
     }
 
     @ResponseStatus(HttpStatus.NOT_FOUND)

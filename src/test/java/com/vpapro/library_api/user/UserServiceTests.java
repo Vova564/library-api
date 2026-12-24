@@ -1,8 +1,5 @@
 package com.vpapro.library_api.user;
 
-import com.vpapro.library_api.book.BookEntity;
-import com.vpapro.library_api.book.dto.requests.UpdateBookRequestDTO;
-import com.vpapro.library_api.exceptions.AvailableCopiesExceedTotalException;
 import com.vpapro.library_api.exceptions.UserAlreadyExistException;
 import com.vpapro.library_api.exceptions.UserNotFoundException;
 import com.vpapro.library_api.user.dto.requests.CreateUserRequestDTO;

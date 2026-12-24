@@ -45,8 +45,9 @@ public class BookService {
 
         if (updateBookRequestDTO.totalCopies() != null) {
             int borrowedBooks = bookFromDatabase.getTotalCopies() - bookFromDatabase.getAvailableCopies();
-            if (updateBookRequestDTO.totalCopies() < borrowedBooks || updateBookRequestDTO.totalCopies() <= 0) {
-                throw new AvailableCopiesExceedTotalException();
+            int minAllowedCopies = Math.max(1, borrowedBooks);
+            if (updateBookRequestDTO.totalCopies() < minAllowedCopies) {
+                throw new InvalidTotalCopiesException(minAllowedCopies);
             }
             bookFromDatabase.setAvailableCopies(updateBookRequestDTO.totalCopies() - borrowedBooks);
             bookFromDatabase.setTotalCopies(updateBookRequestDTO.totalCopies());
