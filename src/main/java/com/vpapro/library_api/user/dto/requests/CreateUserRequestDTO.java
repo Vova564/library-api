@@ -6,12 +6,10 @@ public record CreateUserRequestDTO(
 
         @NotBlank
         @Size(min = 2, max = 50)
-        @Pattern(regexp = "^[a-zA-Z]+$")
         String firstName,
 
         @NotBlank
         @Size(min = 2, max = 50)
-        @Pattern(regexp = "^[a-zA-Z]+$")
         String lastName,
 
         @NotBlank
