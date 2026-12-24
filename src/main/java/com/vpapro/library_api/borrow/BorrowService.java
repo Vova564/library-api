@@ -3,6 +3,7 @@ package com.vpapro.library_api.borrow;
 import com.vpapro.library_api.book.BookEntity;
 import com.vpapro.library_api.book.BookService;
 import com.vpapro.library_api.exceptions.AvailableCopiesExceedTotalException;
+import com.vpapro.library_api.exceptions.BookBorrowedByUserException;
 import com.vpapro.library_api.exceptions.BookIsNotAvailableException;
 import com.vpapro.library_api.exceptions.BorrowNotFoundException;
 import com.vpapro.library_api.user.UserEntity;
@@ -31,14 +32,17 @@ public class BorrowService {
     @Transactional
     public BorrowEntity borrowBook(final Authentication authentication, final Long bookId) {
         BookEntity book = bookService.findBook(bookId);
+        UserEntity user = userService.findCurrentUser(authentication);
+
+        if (borrowRepository.existsByUserAndBookAndReturnDateIsNull(user, book)) {
+            throw new BookBorrowedByUserException();
+        }
 
         if (book.getAvailableCopies() <= 0) {
             throw new BookIsNotAvailableException();
         }
 
-        UserEntity user = userService.findCurrentUser(authentication);
         LocalDateTime now = LocalDateTime.now();
-
         book.setAvailableCopies(book.getAvailableCopies() - 1);
 
         BorrowEntity borrow = BorrowEntity.builder()
