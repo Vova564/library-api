@@ -57,7 +57,7 @@ public class UserService {
         UserEntity userFromDatabase = findUser(id);
 
         if (updateUserRequestDTO.email() != null) {
-            if (userRepository.existsByEmail((updateUserRequestDTO.email()))) {
+            if (userRepository.existsByEmail((updateUserRequestDTO.email())) && !updateUserRequestDTO.email().equals(userFromDatabase.getEmail())) {
                 throw new UserAlreadyExistException();
             }
             userFromDatabase.setEmail(updateUserRequestDTO.email());

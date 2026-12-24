@@ -178,6 +178,20 @@ class UserServiceTests {
     }
 
     @Test
+    void updateUser_whenEmailIsCurrentEmail_updatesUser() {
+        UpdateUserRequestDTO dto = new UpdateUserRequestDTO(null, "New lastName", "test@test.com");
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(userRepository.existsByEmail("test@test.com")).thenReturn(true);
+        when(userRepository.save(user)).thenReturn(user);
+
+        UserEntity result = userService.updateUser(1L, dto);
+
+        assertThat(result.getLastName()).isEqualTo("New lastName");
+        assertThat(result.getEmail()).isEqualTo("test@test.com");
+    }
+
+    @Test
     void updateUser_whenEmailAlreadyExists_throwsException() {
         UpdateUserRequestDTO dto = new UpdateUserRequestDTO(null, null, "existing@test.com");
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
