@@ -1,6 +1,5 @@
 package com.vpapro.library_api.security;
 
-import com.vpapro.library_api.exceptions.UserNotFoundException;
 import com.vpapro.library_api.user.UserEntity;
 import com.vpapro.library_api.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,6 +9,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.util.Optional;
 
@@ -50,6 +50,6 @@ class CustomUserDetailsServiceTests {
         when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> customUserDetailsService.loadUserByUsername(email))
-                .isInstanceOf(UserNotFoundException.class);
+                .isInstanceOf(UsernameNotFoundException.class);
     }
 }
