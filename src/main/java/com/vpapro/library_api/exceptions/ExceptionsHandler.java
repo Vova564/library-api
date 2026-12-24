@@ -95,6 +95,12 @@ class ExceptionsHandler {
         return new ErrorResponseDTO(exception.getMessage(), HttpStatus.NOT_FOUND);
     }
 
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(BookBorrowedByUserException.class)
+    public ErrorResponseDTO handleBookBorrowedByUserException(BookBorrowedByUserException exception) {
+        log.warn("Caught BookBorrowedByUserException: {}", exception.getMessage());
+        return new ErrorResponseDTO(exception.getMessage(), HttpStatus.CONFLICT);
+    }
 
     private List<String> getErrorsFromException(MethodArgumentNotValidException exception) {
         return exception.getBindingResult()

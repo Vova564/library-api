@@ -15,4 +15,5 @@ public interface BorrowRepository extends JpaRepository<BorrowEntity, Long> {
 
     List<BorrowEntity> findAllByUser(UserEntity user);
 
+    boolean existsByUserAndBookAndReturnDateIsNull(UserEntity user, BookEntity book);
 }

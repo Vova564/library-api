@@ -3,6 +3,7 @@ package com.vpapro.library_api.borrow;
 import com.vpapro.library_api.book.BookEntity;
 import com.vpapro.library_api.book.BookService;
 import com.vpapro.library_api.exceptions.AvailableCopiesExceedTotalException;
+import com.vpapro.library_api.exceptions.BookBorrowedByUserException;
 import com.vpapro.library_api.exceptions.BookIsNotAvailableException;
 import com.vpapro.library_api.exceptions.BorrowNotFoundException;
 import com.vpapro.library_api.user.UserEntity;
@@ -21,7 +22,7 @@ import java.util.Optional;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class BorrowServiceTests {
@@ -79,6 +80,35 @@ class BorrowServiceTests {
         assertThatThrownBy(() -> borrowService.borrowBook(authentication, 1L))
                 .isInstanceOf(BookIsNotAvailableException.class);
     }
+
+    @Test
+    void borrowBook_whenUserAlreadyBorrowedBook_throwsException() {
+        book.setAvailableCopies(3);
+        when(userService.findCurrentUser(authentication)).thenReturn(user);
+        when(bookService.findBook(1L)).thenReturn(book);
+        when(borrowRepository.existsByUserAndBookAndReturnDateIsNull(user, book)).thenReturn(true);
+
+        assertThatThrownBy(() -> borrowService.borrowBook(authentication, 1L))
+                .isInstanceOf(BookBorrowedByUserException.class);
+
+        assertThat(book.getAvailableCopies()).isEqualTo(3);
+        verify(borrowRepository, never()).save(any());
+    }
+
+    @Test
+    void borrowBook_whenUserAlreadyBorrowedBookAndAvailableCopiesIsZero_throwsBookBorrowedByUserException() {
+        book.setAvailableCopies(0);
+        when(userService.findCurrentUser(authentication)).thenReturn(user);
+        when(bookService.findBook(1L)).thenReturn(book);
+        when(borrowRepository.existsByUserAndBookAndReturnDateIsNull(user, book)).thenReturn(true);
+
+        assertThatThrownBy(() -> borrowService.borrowBook(authentication, 1L))
+                .isInstanceOf(BookBorrowedByUserException.class);
+
+        assertThat(book.getAvailableCopies()).isEqualTo(0);
+        verify(borrowRepository, never()).save(any());
+    }
+
 
     @Test
     void returnBook_whenEverythingWasSetCorrectly_returnBorrow() {
