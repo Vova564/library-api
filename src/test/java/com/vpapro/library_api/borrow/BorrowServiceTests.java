@@ -61,7 +61,7 @@ class BorrowServiceTests {
 
     @Test
     void borrowBook_whenEverythingWasSetCorrectly_returnsBorrow() {
-        when(bookService.findBook(1L)).thenReturn(book);
+        when(bookService.findActiveBook(1L)).thenReturn(book);
         when(userService.findCurrentUser(authentication)).thenReturn(user);
         when(borrowRepository.save(any())).thenAnswer(i -> i.getArgument(0));
 
@@ -75,7 +75,7 @@ class BorrowServiceTests {
     @Test
     void borrowBook_whenAvailableCopiesIsZeroOrLess_throwsException() {
         book.setAvailableCopies(0);
-        when(bookService.findBook(1L)).thenReturn(book);
+        when(bookService.findActiveBook(1L)).thenReturn(book);
 
         assertThatThrownBy(() -> borrowService.borrowBook(authentication, 1L))
                 .isInstanceOf(BookIsNotAvailableException.class);
@@ -85,7 +85,7 @@ class BorrowServiceTests {
     void borrowBook_whenUserAlreadyBorrowedBook_throwsException() {
         book.setAvailableCopies(3);
         when(userService.findCurrentUser(authentication)).thenReturn(user);
-        when(bookService.findBook(1L)).thenReturn(book);
+        when(bookService.findActiveBook(1L)).thenReturn(book);
         when(borrowRepository.existsByUserAndBookAndReturnDateIsNull(user, book)).thenReturn(true);
 
         assertThatThrownBy(() -> borrowService.borrowBook(authentication, 1L))
@@ -99,7 +99,7 @@ class BorrowServiceTests {
     void borrowBook_whenUserAlreadyBorrowedBookAndAvailableCopiesIsZero_throwsBookBorrowedByUserException() {
         book.setAvailableCopies(0);
         when(userService.findCurrentUser(authentication)).thenReturn(user);
-        when(bookService.findBook(1L)).thenReturn(book);
+        when(bookService.findActiveBook(1L)).thenReturn(book);
         when(borrowRepository.existsByUserAndBookAndReturnDateIsNull(user, book)).thenReturn(true);
 
         assertThatThrownBy(() -> borrowService.borrowBook(authentication, 1L))

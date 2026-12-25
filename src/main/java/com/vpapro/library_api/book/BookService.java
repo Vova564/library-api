@@ -19,9 +19,23 @@ public class BookService {
         return bookRepository.findAll();
     }
 
+    public List<BookEntity> findAllActiveBooks() {
+        return bookRepository.findAllByWithdrawnIsFalse();
+    }
+
     public BookEntity findBook(final Long id) {
         return bookRepository.findById(id)
                 .orElseThrow(BookNotFoundException::new);
+    }
+
+    public BookEntity findActiveBook(final Long id) {
+        BookEntity bookEntity = findBook(id);
+
+        if (bookEntity.isWithdrawn()) {
+            throw new BookNotFoundException();
+        }
+
+        return bookEntity;
     }
 
     public BookEntity addBook(final CreateBookRequestDTO createBookRequestDTO) {
@@ -58,6 +72,7 @@ public class BookService {
 
     public void deleteBook(final Long id) {
         BookEntity book = findBook(id);
-        bookRepository.delete(book);
+        book.setWithdrawn(true);
+        bookRepository.save(book);
     }
 }

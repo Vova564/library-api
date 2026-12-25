@@ -16,6 +16,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -41,6 +42,7 @@ class BookServiceTests {
                 .isbn("123")
                 .totalCopies(5)
                 .availableCopies(3)
+                .withdrawn(false)
                 .build();
     }
 
@@ -57,6 +59,24 @@ class BookServiceTests {
         when(bookRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> bookService.findBook(1L))
+                .isInstanceOf(BookNotFoundException.class);
+    }
+
+    @Test
+    void findActiveBook_whenBookExistsAndIsActive_returnsBook() {
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+
+        BookEntity result = bookService.findActiveBook(1L);
+        assertThat(result).isEqualTo(book);
+        assertThat(book.isWithdrawn()).isFalse();
+    }
+
+    @Test
+    void findActiveBook_whenBookNotActive_throwsException() {
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+        book.setWithdrawn(true);
+
+        assertThatThrownBy(() -> bookService.findActiveBook(1L))
                 .isInstanceOf(BookNotFoundException.class);
     }
 
@@ -222,5 +242,15 @@ class BookServiceTests {
 
         assertThatThrownBy(() -> bookService.updateBook(1L, dto))
                 .isInstanceOf(InvalidTotalCopiesException.class);
+    }
+
+    @Test
+    void deleteBook_whenBookIdProvided_withdrawsBook() {
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+
+        bookService.deleteBook(1L);
+
+        verify(bookRepository).save(book);
+        assertThat(book.isWithdrawn()).isTrue();
     }
 }
