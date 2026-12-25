@@ -8,6 +8,8 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,14 +23,27 @@ public class BookController {
     private final BookMapper mapper;
 
     @GetMapping
-    ResponseEntity<GetAllBooksResponseDTO> findAllBooks() {
-        List<BookEntity> books = bookService.findAllBooks();
+    ResponseEntity<GetAllBooksResponseDTO> findAllBooks(Authentication authentication) {
+        List<BookEntity> books;
+        if (isAdmin(authentication)) {
+            books = bookService.findAllBooks();
+        } else {
+            books = bookService.findAllActiveBooks();
+        }
+
         return ResponseEntity.ok(mapper.mapFromBookEntitiesToGetAllBooksResponseDTO(books));
     }
 
     @GetMapping("/{id}")
-    ResponseEntity<BookResponseDTO> findBook(@PathVariable Long id) {
-        BookEntity book = bookService.findBook(id);
+    ResponseEntity<BookResponseDTO> findBook(@PathVariable Long id, Authentication authentication) {
+        BookEntity book;
+
+        if (isAdmin(authentication)) {
+            book = bookService.findBook(id);
+        } else {
+            book = bookService.findActiveBook(id);
+        }
+
         return ResponseEntity.ok(mapper.mapFromBookEntityToBookResponseDTO(book));
     }
 
@@ -51,5 +66,9 @@ public class BookController {
     ResponseEntity<Void> deleteBook(@PathVariable Long id) {
         bookService.deleteBook(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private boolean isAdmin(Authentication authentication) {
+        return authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
     }
 }

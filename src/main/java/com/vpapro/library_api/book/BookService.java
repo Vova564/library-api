@@ -19,6 +19,10 @@ public class BookService {
         return bookRepository.findAll();
     }
 
+    public List<BookEntity> findAllActiveBooks() {
+        return bookRepository.findAllByWithdrawnIsFalse();
+    }
+
     public BookEntity findBook(final Long id) {
         return bookRepository.findById(id)
                 .orElseThrow(BookNotFoundException::new);
