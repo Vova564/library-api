@@ -31,7 +31,7 @@ public class BorrowService {
 
     @Transactional
     public BorrowEntity borrowBook(final Authentication authentication, final Long bookId) {
-        BookEntity book = bookService.findBook(bookId);
+        BookEntity book = bookService.findActiveBook(bookId);
         UserEntity user = userService.findCurrentUser(authentication);
 
         if (borrowRepository.existsByUserAndBookAndReturnDateIsNull(user, book)) {

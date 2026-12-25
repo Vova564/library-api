@@ -24,6 +24,16 @@ public class BookService {
                 .orElseThrow(BookNotFoundException::new);
     }
 
+    public BookEntity findActiveBook(final Long id) {
+        BookEntity bookEntity = findBook(id);
+
+        if (bookEntity.isWithdrawn()) {
+            throw new BookNotFoundException();
+        }
+
+        return bookEntity;
+    }
+
     public BookEntity addBook(final CreateBookRequestDTO createBookRequestDTO) {
         if (bookRepository.existsByIsbn(createBookRequestDTO.isbn())){
             throw new BookAlreadyExistException();
@@ -58,6 +68,7 @@ public class BookService {
 
     public void deleteBook(final Long id) {
         BookEntity book = findBook(id);
-        bookRepository.delete(book);
+        book.setWithdrawn(true);
+        bookRepository.save(book);
     }
 }
