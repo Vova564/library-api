@@ -19,6 +19,7 @@ public class BookMapper {
                 .isbn(entity.getIsbn())
                 .totalCopies(entity.getTotalCopies())
                 .availableCopies(entity.getAvailableCopies())
+                .withdrawn(entity.isWithdrawn())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();
@@ -38,6 +39,7 @@ public class BookMapper {
                 .isbn(requestDTO.isbn())
                 .totalCopies(requestDTO.totalCopies())
                 .availableCopies(requestDTO.totalCopies())
+                .withdrawn(false)
                 .build();
     }
 }

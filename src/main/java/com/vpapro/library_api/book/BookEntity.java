@@ -42,6 +42,9 @@ public class BookEntity {
     private int availableCopies;
 
     @Column(nullable = false)
+    private boolean withdrawn;
+
+    @Column(nullable = false)
     @CreationTimestamp
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime createdAt;
