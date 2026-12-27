@@ -109,6 +109,13 @@ class ExceptionsHandler {
         return new ErrorResponseDTO(exception.getMessage(), HttpStatus.CONFLICT);
     }
 
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(BookWithdrawnException.class)
+    public ErrorResponseDTO handleBookWithdrawnException(BookWithdrawnException exception) {
+        log.warn("Caught BookWithdrawnException: {}", exception.getMessage());
+        return new ErrorResponseDTO(exception.getMessage(), HttpStatus.CONFLICT);
+    }
+
     private List<String> getErrorsFromException(MethodArgumentNotValidException exception) {
         return exception.getBindingResult()
                 .getFieldErrors()

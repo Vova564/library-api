@@ -3,10 +3,7 @@ package com.vpapro.library_api.book;
 import com.vpapro.library_api.book.dto.requests.CreateBookRequestDTO;
 import com.vpapro.library_api.book.dto.requests.RestoreBookRequestDTO;
 import com.vpapro.library_api.book.dto.requests.UpdateBookRequestDTO;
-import com.vpapro.library_api.exceptions.BookAlreadyExistException;
-import com.vpapro.library_api.exceptions.BookNotFoundException;
-import com.vpapro.library_api.exceptions.BookNotWithdrawnException;
-import com.vpapro.library_api.exceptions.InvalidTotalCopiesException;
+import com.vpapro.library_api.exceptions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -85,7 +82,7 @@ class BookServiceTests {
     void addBook_whenIsbnNotExists_returnsBook() {
         CreateBookRequestDTO dto = new CreateBookRequestDTO("Book", "Author", "123", 5);
 
-        when(bookRepository.existsByIsbn("123")).thenReturn(false);
+        when(bookRepository.findByIsbn("123")).thenReturn(Optional.empty());
         when(mapper.mapFromCreateBookRequestDTOToBookEntity(dto)).thenReturn(book);
         when(bookRepository.save(book)).thenReturn(book);
 
@@ -94,13 +91,24 @@ class BookServiceTests {
     }
 
     @Test
-    void addBook_whenIsbnExists_throwsException() {
+    void addBook_whenIsbnExistsAndBookIsNotWithdrawn_throwsBookAlreadyExistException() {
         CreateBookRequestDTO dto = new CreateBookRequestDTO("Book", "Author", "123", 5);
 
-        when(bookRepository.existsByIsbn("123")).thenReturn(true);
+        when(bookRepository.findByIsbn("123")).thenReturn(Optional.of(book));
 
         assertThatThrownBy(() -> bookService.addBook(dto))
                 .isInstanceOf(BookAlreadyExistException.class);
+    }
+
+    @Test
+    void addBook_whenIsbnExistsAndBookIsWithdrawn_throwsBookWithdrawnException() {
+        CreateBookRequestDTO dto = new CreateBookRequestDTO("Book", "Author", "123", 5);
+
+        when(bookRepository.findByIsbn("123")).thenReturn(Optional.of(book));
+        book.setWithdrawn(true);
+
+        assertThatThrownBy(() -> bookService.addBook(dto))
+                .isInstanceOf(BookWithdrawnException.class);
     }
 
     @Test

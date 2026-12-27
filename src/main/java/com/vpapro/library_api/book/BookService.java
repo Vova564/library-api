@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -40,8 +41,13 @@ public class BookService {
     }
 
     public BookEntity addBook(final CreateBookRequestDTO createBookRequestDTO) {
-        if (bookRepository.existsByIsbn(createBookRequestDTO.isbn())){
-            throw new BookAlreadyExistException();
+        Optional<BookEntity> bookFromDatabase = bookRepository.findByIsbn(createBookRequestDTO.isbn());
+        if (bookFromDatabase.isPresent()) {
+            if (!bookFromDatabase.get().isWithdrawn()) {
+                throw new BookAlreadyExistException();
+            } else {
+                throw new BookWithdrawnException(bookFromDatabase.get().getId());
+            }
         }
 
         return bookRepository.save(mapper.mapFromCreateBookRequestDTOToBookEntity(createBookRequestDTO));
