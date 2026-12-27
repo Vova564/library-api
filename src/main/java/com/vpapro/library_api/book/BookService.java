@@ -1,6 +1,7 @@
 package com.vpapro.library_api.book;
 
 import com.vpapro.library_api.book.dto.requests.CreateBookRequestDTO;
+import com.vpapro.library_api.book.dto.requests.RestoreBookRequestDTO;
 import com.vpapro.library_api.book.dto.requests.UpdateBookRequestDTO;
 import com.vpapro.library_api.exceptions.*;
 import lombok.AllArgsConstructor;
@@ -74,5 +75,22 @@ public class BookService {
         BookEntity book = findBook(id);
         book.setWithdrawn(true);
         bookRepository.save(book);
+    }
+
+    public BookEntity restoreBook(Long id, RestoreBookRequestDTO restoreBookRequestDTO) {
+        BookEntity bookFromDatabase = findBook(id);
+
+        if (!bookFromDatabase.isWithdrawn()) {
+            throw new BookNotWithdrawnException();
+        }
+
+        bookFromDatabase.setWithdrawn(false);
+        if (restoreBookRequestDTO.copiesOnShelf() != null) {
+            int borrowedBooks = bookFromDatabase.getTotalCopies() - bookFromDatabase.getAvailableCopies();
+            bookFromDatabase.setTotalCopies(restoreBookRequestDTO.copiesOnShelf() + borrowedBooks);
+            bookFromDatabase.setAvailableCopies(restoreBookRequestDTO.copiesOnShelf());
+        }
+
+        return bookRepository.save(bookFromDatabase);
     }
 }
