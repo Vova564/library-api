@@ -2,10 +2,10 @@ package com.vpapro.library_api.borrow;
 
 import com.vpapro.library_api.book.BookEntity;
 import com.vpapro.library_api.book.BookService;
-import com.vpapro.library_api.exceptions.AvailableCopiesExceedTotalException;
-import com.vpapro.library_api.exceptions.BookBorrowedByUserException;
-import com.vpapro.library_api.exceptions.BookIsNotAvailableException;
-import com.vpapro.library_api.exceptions.BorrowNotFoundException;
+import com.vpapro.library_api.borrow.exceptions.AvailableCopiesExceedTotalException;
+import com.vpapro.library_api.borrow.exceptions.BookBorrowedByUserException;
+import com.vpapro.library_api.borrow.exceptions.BookIsNotAvailableException;
+import com.vpapro.library_api.borrow.exceptions.BorrowNotFoundException;
 import com.vpapro.library_api.user.UserEntity;
 import com.vpapro.library_api.user.UserService;
 import jakarta.transaction.Transactional;

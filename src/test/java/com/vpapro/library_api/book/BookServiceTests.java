@@ -3,7 +3,7 @@ package com.vpapro.library_api.book;
 import com.vpapro.library_api.book.dto.requests.CreateBookRequestDTO;
 import com.vpapro.library_api.book.dto.requests.RestoreBookRequestDTO;
 import com.vpapro.library_api.book.dto.requests.UpdateBookRequestDTO;
-import com.vpapro.library_api.exceptions.*;
+import com.vpapro.library_api.book.exceptions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
