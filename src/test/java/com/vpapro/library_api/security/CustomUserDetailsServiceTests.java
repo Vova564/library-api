@@ -45,7 +45,7 @@ class CustomUserDetailsServiceTests {
     }
 
     @Test
-    void loadUserByUsername_whenUserNotExist_throwsException() {
+    void loadUserByUsername_whenUserNotExist_throwsUsernameNotFoundException() {
         String email = "test@test.com";
         when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 

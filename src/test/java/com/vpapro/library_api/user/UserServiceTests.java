@@ -17,7 +17,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTests {
@@ -62,12 +62,14 @@ class UserServiceTests {
     }
 
     @Test
-    void createUser_whenUserExist_returnUser() {
+    void createUser_whenUserExist_throwsUserAlreadyExistException() {
         CreateUserRequestDTO dto = new CreateUserRequestDTO("firstName", "lastName", "test@test.com", "password");
         when(userRepository.existsByEmail(dto.email())).thenReturn(true);
 
         assertThatThrownBy(() -> userService.createUser(dto))
                 .isInstanceOf(UserAlreadyExistException.class);
+
+        verify(userRepository, never()).save(any());
     }
 
     @Test
@@ -82,7 +84,7 @@ class UserServiceTests {
     }
 
     @Test
-    void findCurrentUser_whenUserNotFound_throwsException() {
+    void findCurrentUser_whenUserNotFound_throwsUserNotFoundException() {
         when(authentication.getPrincipal()).thenReturn(userDetails);
         when(userDetails.getUsername()).thenReturn("test@test.com");
 
@@ -100,7 +102,7 @@ class UserServiceTests {
     }
 
     @Test
-    void findUser_whenNotUserFound_throwsException() {
+    void findUser_whenNotUserFound_throwsUserNotFoundException() {
         when(userRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> userService.findUser(1L))
@@ -192,12 +194,14 @@ class UserServiceTests {
     }
 
     @Test
-    void updateUser_whenEmailAlreadyExists_throwsException() {
+    void updateUser_whenEmailAlreadyExists_throwsUserAlreadyExistException() {
         UpdateUserRequestDTO dto = new UpdateUserRequestDTO(null, null, "existing@test.com");
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(userRepository.existsByEmail("existing@test.com")).thenReturn(true);
 
         assertThatThrownBy(() -> userService.updateUser(1L, dto))
                 .isInstanceOf(UserAlreadyExistException.class);
+
+        verify(userRepository, never()).save(user);
     }
 }

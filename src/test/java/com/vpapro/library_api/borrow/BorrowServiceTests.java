@@ -69,11 +69,11 @@ class BorrowServiceTests {
 
         assertThat(result.getBook().getAvailableCopies()).isEqualTo(2);
         assertThat(result.getUser().getEmail()).isEqualTo("test@test.com");
-        assertThat(result.getDueDate()).isAfter(result.getBorrowDate());
+        assertThat(result.getDueDate()).isEqualTo(result.getBorrowDate().plusDays(14));
     }
 
     @Test
-    void borrowBook_whenAvailableCopiesIsZeroOrLess_throwsException() {
+    void borrowBook_whenAvailableCopiesIsZeroOrLess_throwsBookIsNotAvailableException() {
         book.setAvailableCopies(0);
         when(bookService.findActiveBook(1L)).thenReturn(book);
 
@@ -82,7 +82,7 @@ class BorrowServiceTests {
     }
 
     @Test
-    void borrowBook_whenUserAlreadyBorrowedBook_throwsException() {
+    void borrowBook_whenUserAlreadyBorrowedBook_throwsBookBorrowedByUserException() {
         book.setAvailableCopies(3);
         when(userService.findCurrentUser(authentication)).thenReturn(user);
         when(bookService.findActiveBook(1L)).thenReturn(book);
@@ -124,7 +124,19 @@ class BorrowServiceTests {
     }
 
     @Test
-    void returnBook_whenBorrowNotExist_throwsException() {
+    void returnBook_whenLastBorrowedCopyIsReturned_makesAllCopiesAvailable() {
+        book.setAvailableCopies(4);
+        when(bookService.findBook(1L)).thenReturn(book);
+        when(userService.findCurrentUser(authentication)).thenReturn(user);
+        when(borrowRepository.findByUserAndBookAndReturnDateIsNull(user, book)).thenReturn(Optional.of(borrow));
+
+        BorrowEntity borrow = borrowService.returnBook(authentication, 1L);
+
+        assertThat(borrow.getBook().getAvailableCopies()).isEqualTo(5);
+    }
+
+    @Test
+    void returnBook_whenBorrowNotExist_throwsBorrowNotFoundException() {
         when(bookService.findBook(1L)).thenReturn(book);
         when(userService.findCurrentUser(authentication)).thenReturn(user);
         when(borrowRepository.findByUserAndBookAndReturnDateIsNull(user, book)).thenReturn(Optional.empty());
@@ -134,7 +146,7 @@ class BorrowServiceTests {
     }
 
     @Test
-    void returnBook_whenAvailableCopiesExceedTotal_throwsException() {
+    void returnBook_whenAvailableCopiesExceedTotal_throwsAvailableCopiesExceedTotalException() {
         book.setTotalCopies(3);
         when(bookService.findBook(1L)).thenReturn(book);
         when(userService.findCurrentUser(authentication)).thenReturn(user);
