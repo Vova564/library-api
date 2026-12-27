@@ -1,12 +1,14 @@
 package com.vpapro.library_api.book;
 
 import com.vpapro.library_api.book.dto.requests.CreateBookRequestDTO;
+import com.vpapro.library_api.book.dto.requests.RestoreBookRequestDTO;
 import com.vpapro.library_api.book.dto.requests.UpdateBookRequestDTO;
 import com.vpapro.library_api.exceptions.*;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -39,8 +41,13 @@ public class BookService {
     }
 
     public BookEntity addBook(final CreateBookRequestDTO createBookRequestDTO) {
-        if (bookRepository.existsByIsbn(createBookRequestDTO.isbn())){
-            throw new BookAlreadyExistException();
+        Optional<BookEntity> bookFromDatabase = bookRepository.findByIsbn(createBookRequestDTO.isbn());
+        if (bookFromDatabase.isPresent()) {
+            if (!bookFromDatabase.get().isWithdrawn()) {
+                throw new BookAlreadyExistException();
+            } else {
+                throw new BookWithdrawnException(bookFromDatabase.get().getId());
+            }
         }
 
         return bookRepository.save(mapper.mapFromCreateBookRequestDTOToBookEntity(createBookRequestDTO));
@@ -74,5 +81,22 @@ public class BookService {
         BookEntity book = findBook(id);
         book.setWithdrawn(true);
         bookRepository.save(book);
+    }
+
+    public BookEntity restoreBook(Long id, RestoreBookRequestDTO restoreBookRequestDTO) {
+        BookEntity bookFromDatabase = findBook(id);
+
+        if (!bookFromDatabase.isWithdrawn()) {
+            throw new BookNotWithdrawnException();
+        }
+
+        bookFromDatabase.setWithdrawn(false);
+        if (restoreBookRequestDTO.copiesOnShelf() != null) {
+            int borrowedBooks = bookFromDatabase.getTotalCopies() - bookFromDatabase.getAvailableCopies();
+            bookFromDatabase.setTotalCopies(restoreBookRequestDTO.copiesOnShelf() + borrowedBooks);
+            bookFromDatabase.setAvailableCopies(restoreBookRequestDTO.copiesOnShelf());
+        }
+
+        return bookRepository.save(bookFromDatabase);
     }
 }

@@ -1,6 +1,7 @@
 package com.vpapro.library_api.book;
 
 import com.vpapro.library_api.book.dto.requests.CreateBookRequestDTO;
+import com.vpapro.library_api.book.dto.requests.RestoreBookRequestDTO;
 import com.vpapro.library_api.book.dto.requests.UpdateBookRequestDTO;
 import com.vpapro.library_api.book.dto.responses.BookResponseDTO;
 import com.vpapro.library_api.book.dto.responses.GetAllBooksResponseDTO;
@@ -13,6 +14,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/books")
@@ -66,6 +68,14 @@ public class BookController {
     ResponseEntity<Void> deleteBook(@PathVariable Long id) {
         bookService.deleteBook(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/restore")
+    ResponseEntity<BookResponseDTO> restoreBook(@PathVariable Long id, @Valid @RequestBody Optional<RestoreBookRequestDTO> restoreBookRequestDTO) {
+        RestoreBookRequestDTO requestDTO = restoreBookRequestDTO.orElseGet(RestoreBookRequestDTO::new);
+        BookEntity book = bookService.restoreBook(id, requestDTO);
+        return ResponseEntity.ok(mapper.mapFromBookEntityToBookResponseDTO(book));
     }
 
     private boolean isAdmin(Authentication authentication) {

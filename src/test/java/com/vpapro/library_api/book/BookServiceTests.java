@@ -1,10 +1,9 @@
 package com.vpapro.library_api.book;
 
 import com.vpapro.library_api.book.dto.requests.CreateBookRequestDTO;
+import com.vpapro.library_api.book.dto.requests.RestoreBookRequestDTO;
 import com.vpapro.library_api.book.dto.requests.UpdateBookRequestDTO;
-import com.vpapro.library_api.exceptions.BookAlreadyExistException;
-import com.vpapro.library_api.exceptions.BookNotFoundException;
-import com.vpapro.library_api.exceptions.InvalidTotalCopiesException;
+import com.vpapro.library_api.exceptions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,8 +15,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class BookServiceTests {
@@ -84,7 +82,7 @@ class BookServiceTests {
     void addBook_whenIsbnNotExists_returnsBook() {
         CreateBookRequestDTO dto = new CreateBookRequestDTO("Book", "Author", "123", 5);
 
-        when(bookRepository.existsByIsbn("123")).thenReturn(false);
+        when(bookRepository.findByIsbn("123")).thenReturn(Optional.empty());
         when(mapper.mapFromCreateBookRequestDTOToBookEntity(dto)).thenReturn(book);
         when(bookRepository.save(book)).thenReturn(book);
 
@@ -93,13 +91,24 @@ class BookServiceTests {
     }
 
     @Test
-    void addBook_whenIsbnExists_throwsException() {
+    void addBook_whenIsbnExistsAndBookIsNotWithdrawn_throwsBookAlreadyExistException() {
         CreateBookRequestDTO dto = new CreateBookRequestDTO("Book", "Author", "123", 5);
 
-        when(bookRepository.existsByIsbn("123")).thenReturn(true);
+        when(bookRepository.findByIsbn("123")).thenReturn(Optional.of(book));
 
         assertThatThrownBy(() -> bookService.addBook(dto))
                 .isInstanceOf(BookAlreadyExistException.class);
+    }
+
+    @Test
+    void addBook_whenIsbnExistsAndBookIsWithdrawn_throwsBookWithdrawnException() {
+        CreateBookRequestDTO dto = new CreateBookRequestDTO("Book", "Author", "123", 5);
+
+        when(bookRepository.findByIsbn("123")).thenReturn(Optional.of(book));
+        book.setWithdrawn(true);
+
+        assertThatThrownBy(() -> bookService.addBook(dto))
+                .isInstanceOf(BookWithdrawnException.class);
     }
 
     @Test
@@ -252,5 +261,43 @@ class BookServiceTests {
 
         verify(bookRepository).save(book);
         assertThat(book.isWithdrawn()).isTrue();
+    }
+
+    @Test
+    void restoreBook_whenBookIsWithdrawnAndNewCopiesNumberProvided_restoresBookAndChangeTotalCopiesCorrectly() {
+        RestoreBookRequestDTO dto = new RestoreBookRequestDTO(1);
+        book.setWithdrawn(true);
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+
+        bookService.restoreBook(1L, dto);
+
+        assertThat(book.isWithdrawn()).isFalse();
+        assertThat(book.getTotalCopies()).isEqualTo(3);
+        assertThat(book.getAvailableCopies()).isEqualTo(1);
+        verify(bookRepository).save(book);
+    }
+
+    @Test
+    void restoreBook_whenBookIsWithdrawnAndNoNewCopiesNumber_restoresBookWithOldCopies() {
+        RestoreBookRequestDTO dto = new RestoreBookRequestDTO();
+        book.setWithdrawn(true);
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+
+        bookService.restoreBook(1L, dto);
+
+        assertThat(book.isWithdrawn()).isFalse();
+        assertThat(book.getTotalCopies()).isEqualTo(5);
+        assertThat(book.getAvailableCopies()).isEqualTo(3);
+        verify(bookRepository).save(book);
+    }
+
+    @Test
+    void restoreBook_whenBookIsNotWithdrawn_throwsException() {
+        RestoreBookRequestDTO dto = new RestoreBookRequestDTO(1);
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+
+        assertThatThrownBy(() -> bookService.restoreBook(1L, dto))
+                .isInstanceOf(BookNotWithdrawnException.class);
+        verify(bookRepository, never()).save(book);
     }
 }
