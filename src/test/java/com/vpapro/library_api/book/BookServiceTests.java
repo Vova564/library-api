@@ -7,6 +7,8 @@ import com.vpapro.library_api.book.exceptions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -53,7 +55,7 @@ class BookServiceTests {
     }
 
     @Test
-    void findBook_whenBookNotFound_throwsException() {
+    void findBook_whenBookNotFound_throwsBookNotFoundException() {
         when(bookRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> bookService.findBook(1L))
@@ -70,7 +72,7 @@ class BookServiceTests {
     }
 
     @Test
-    void findActiveBook_whenBookNotActive_throwsException() {
+    void findActiveBook_whenBookNotActive_throwsBookNotFoundException() {
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
         book.setWithdrawn(true);
 
@@ -98,6 +100,7 @@ class BookServiceTests {
 
         assertThatThrownBy(() -> bookService.addBook(dto))
                 .isInstanceOf(BookAlreadyExistException.class);
+        verify(bookRepository, never()).save(any());
     }
 
     @Test
@@ -109,6 +112,7 @@ class BookServiceTests {
 
         assertThatThrownBy(() -> bookService.addBook(dto))
                 .isInstanceOf(BookWithdrawnException.class);
+        verify(bookRepository, never()).save(any());
     }
 
     @Test
@@ -222,35 +226,23 @@ class BookServiceTests {
         assertThat(result.getTotalCopies()).isEqualTo(5);
     }
 
-    @Test
-    void updateBook_whenTotalCopiesLessThanBorrowed_throwsException() {
-        UpdateBookRequestDTO dto = new UpdateBookRequestDTO(null, null, 1);
-
+    @ParameterizedTest(name = "available {0}, new total {1}")
+    @CsvSource({
+            "3, 1",
+            "3, -1",
+            "5, 0"
+    })
+    void updateBook_whenTotalCopiesIsTooLow_throwsInvalidTotalCopiesException(int availableCopies, int newTotalCopies) {
+        book.setAvailableCopies(availableCopies);
+        UpdateBookRequestDTO dto = new UpdateBookRequestDTO(null, null, newTotalCopies);
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
 
         assertThatThrownBy(() -> bookService.updateBook(1L, dto))
                 .isInstanceOf(InvalidTotalCopiesException.class);
-    }
 
-    @Test
-    void updateBook_whenTotalCopiesLessThanZero_throwsException() {
-        UpdateBookRequestDTO dto = new UpdateBookRequestDTO(null, null, -1);
-
-        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
-
-        assertThatThrownBy(() -> bookService.updateBook(1L, dto))
-                .isInstanceOf(InvalidTotalCopiesException.class);
-    }
-
-    @Test
-    void updateBook_whenTotalCopiesIsZeroAndNothingBorrowed_throwsException() {
-        book.setAvailableCopies(5);
-        UpdateBookRequestDTO dto = new UpdateBookRequestDTO(null, null, 0);
-
-        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
-
-        assertThatThrownBy(() -> bookService.updateBook(1L, dto))
-                .isInstanceOf(InvalidTotalCopiesException.class);
+        assertThat(book.getTotalCopies()).isEqualTo(5);
+        assertThat(book.getAvailableCopies()).isEqualTo(availableCopies);
+        verify(bookRepository, never()).save(any());
     }
 
     @Test
@@ -292,7 +284,7 @@ class BookServiceTests {
     }
 
     @Test
-    void restoreBook_whenBookIsNotWithdrawn_throwsException() {
+    void restoreBook_whenBookIsNotWithdrawn_throwsBookNotWithdrawnException() {
         RestoreBookRequestDTO dto = new RestoreBookRequestDTO(1);
         when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
 
