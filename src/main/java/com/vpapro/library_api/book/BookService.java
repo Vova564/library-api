@@ -3,7 +3,7 @@ package com.vpapro.library_api.book;
 import com.vpapro.library_api.book.dto.requests.CreateBookRequestDTO;
 import com.vpapro.library_api.book.dto.requests.RestoreBookRequestDTO;
 import com.vpapro.library_api.book.dto.requests.UpdateBookRequestDTO;
-import com.vpapro.library_api.exceptions.*;
+import com.vpapro.library_api.book.exceptions.*;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -1,8 +1,8 @@
 package com.vpapro.library_api.user;
 
-import com.vpapro.library_api.exceptions.UserAlreadyExistException;
+import com.vpapro.library_api.user.exceptions.UserAlreadyExistException;
 import com.vpapro.library_api.user.dto.requests.CreateUserRequestDTO;
-import com.vpapro.library_api.exceptions.UserNotFoundException;
+import com.vpapro.library_api.user.exceptions.UserNotFoundException;
 import com.vpapro.library_api.user.dto.requests.UpdateUserRequestDTO;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.Authentication;
